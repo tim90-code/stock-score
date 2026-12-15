@@ -1,0 +1,97 @@
+{
+  "updated": "2026-12-15 22:35 UTC",
+  "demo": false,
+  "results": [
+    {
+      "score": 53.1,
+      "label": "BUY",
+      "signals": {
+        "trend": 55.4,
+        "momentum": 60.7,
+        "mean_reversion": 75.5,
+        "risk": 20.7
+      },
+      "flags": [],
+      "symbol": "AAPL",
+      "last_date": "2026-12-15"
+    },
+    {
+      "score": 9.8,
+      "label": "HOLD",
+      "signals": {
+        "trend": -56.0,
+        "momentum": 67.0,
+        "mean_reversion": 82.8,
+        "risk": -15.8
+      },
+      "flags": [
+        "models disagree"
+      ],
+      "symbol": "XOM",
+      "last_date": "2026-12-15"
+    },
+    {
+      "score": -2.7,
+      "label": "HOLD",
+      "signals": {
+        "trend": -42.1,
+        "momentum": 32.6,
+        "mean_reversion": 73.2,
+        "risk": -43.5
+      },
+      "flags": [
+        "models disagree"
+      ],
+      "symbol": "MSFT",
+      "last_date": "2026-12-15"
+    },
+    {
+      "score": -19.1,
+      "label": "HOLD",
+      "signals": {
+        "trend": -79.2,
+        "momentum": -16.1,
+        "mean_reversion": 80.6,
+        "risk": 7.1
+      },
+      "flags": [
+        "models disagree"
+      ],
+      "symbol": "JPM",
+      "last_date": "2026-12-15"
+    },
+    {
+      "score": -69.6,
+      "label": "SELL",
+      "signals": {
+        "trend": -100.0,
+        "momentum": -82.7,
+        "mean_reversion": 67.8,
+        "risk": -99.9
+      },
+      "flags": [
+        "models disagree"
+      ],
+      "symbol": "NVDA",
+      "last_date": "2026-12-15"
+    }
+  ],
+  "errors": [
+    [
+      "SAP:XETR",
+      "HTTP Error 404: Not Found"
+    ],
+    [
+      "SIE:XETR",
+      "HTTP Error 404: Not Found"
+    ],
+    [
+      "ASML:XAMS",
+      "HTTP Error 404: Not Found"
+    ],
+    [
+      "MC:XPAR",
+      "HTTP Error 404: Not Found"
+    ]
+  ]
+}
