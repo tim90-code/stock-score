@@ -1,0 +1,12 @@
+{
+  "weights": {
+    "trend": 0.35,
+    "momentum": 0.30,
+    "mean_reversion": 0.15,
+    "risk": 0.20
+  },
+  "buy_above": 25,
+  "sell_below": -25,
+  "bars": 300,
+  "seconds_between_calls": 8
+}
