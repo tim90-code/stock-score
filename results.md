@@ -1,6 +1,6 @@
 # Stock scores
 
-Updated: 2026-12-15 22:35 UTC
+Updated: 2026-12-15 23:19 UTC
 
 Scale -100 to +100. BUY at 25 or above, SELL at -25 or below. Technical models only.
 
