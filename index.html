@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Scorer</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#14202b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Scorer">
+<style>
+:root{--bg:#f2f5f7;--card:#fff;--ink:#14202b;--mute:#5d6b78;--line:#d8e0e6;--buy:#0f766e;--sell:#b4232f;--hold:#8a6d00;--accent:#14202b}
+@media (prefers-color-scheme:dark){:root{--bg:#0e151b;--card:#16212a;--ink:#e8eef2;--mute:#93a3b0;--line:#2a3a46;--buy:#35c2b0;--sell:#ff7a85;--hold:#e0b93a;--accent:#e8eef2}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.5rem;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+label{display:block;font-weight:600;margin-bottom:6px}
+input{width:100%;padding:12px;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px}
+input:focus,button:focus-visible,.sug:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button{font:inherit;font-weight:600;padding:10px 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);cursor:pointer}
+.row{display:flex;gap:8px}.row input{flex:1}
+.note{color:var(--mute);font-size:.875rem;margin:8px 0 0}
+#sugs{margin-top:8px}
+.sug{display:block;width:100%;text-align:left;background:none;color:var(--ink);border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 4px;font-weight:400}
+.sug b{font-weight:700}.sug span{color:var(--mute);font-size:.875rem}
+.name{margin:0;font-size:1.25rem}
+.meta{color:var(--mute);font-size:.875rem;margin:0 0 16px}
+.gauge{position:relative;height:14px;border-radius:7px;margin:34px 0 8px;background:linear-gradient(90deg,var(--sell) 0 37.5%,var(--line) 37.5% 62.5%,var(--buy) 62.5% 100%);opacity:.9}
+.pin{position:absolute;top:-24px;transform:translateX(-50%);font-weight:700;font-variant-numeric:tabular-nums;font-size:1.25rem;white-space:nowrap}
+.pin::after{content:"";position:absolute;left:50%;bottom:-6px;width:2px;height:20px;background:var(--ink);transform:translateX(-50%)}
+.scale{display:flex;justify-content:space-between;color:var(--mute);font-size:.8rem;font-variant-numeric:tabular-nums}
+.rating{font-size:1.5rem;font-weight:800;margin:12px 0 4px}
+.BUY{color:var(--buy)}.SELL{color:var(--sell)}.HOLD{color:var(--hold)}
+.mrow{display:grid;grid-template-columns:110px 1fr 44px;align-items:center;gap:10px;margin:8px 0;font-size:.95rem}
+.track{position:relative;height:8px;background:var(--line);border-radius:4px}
+.track i{position:absolute;top:0;height:8px;border-radius:4px}
+.track::after{content:"";position:absolute;left:50%;top:-3px;width:1px;height:14px;background:var(--mute)}
+.val{text-align:right;font-variant-numeric:tabular-nums}
+.flag{color:var(--hold);font-size:.9rem;margin-top:10px}
+.err{color:var(--sell);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:6px 4px;border-top:1px solid var(--line)}
+th{font-weight:600;color:var(--mute);border-top:0}
+td.n{font-variant-numeric:tabular-nums}
+.disc{color:var(--mute);font-size:.8rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Stock Scorer</h1>
+<p class="sub">Search a company or ticker to get a score from -100 (sell) to +100 (buy).</p>
+
+<section class="card" id="keybox">
+<label for="key">Your Twelve Data API key</label>
+<div class="row"><input id="key" type="password" autocomplete="off" placeholder="Paste your key here"><button id="savekey">Save key</button></div>
+<p class="note" id="keynote">The key is stored only in this browser, on this device. It is never sent anywhere except to Twelve Data.</p>
+</section>
+
+<section class="card">
+<label for="q">Search for a stock</label>
+<input id="q" type="search" autocomplete="off" placeholder="e.g. Apple, SAP, ASML, AAPL">
+<div id="sugs" role="list"></div>
+<p class="note">Pick a result from the list. Pressing Enter scores the first match.</p>
+</section>
+
+<div id="out"></div>
+<section class="card" id="histcard" hidden>
+<strong>Searched this session</strong>
+<table><thead><tr><th>Stock</th><th>Score</th><th>Rating</th></tr></thead><tbody id="hist"></tbody></table>
+</section>
+<p class="disc">Screening tool, not financial advice. The four models use past prices only and cannot see news, earnings, or events. Their weights are untested guesses.</p>
+</main>
+
+<script>
+const CFG={weights:{trend:.35,momentum:.30,mean_reversion:.15,risk:.20},buy:25,sell:-25,bars:300};
+const LABELS={trend:"Trend",momentum:"Momentum",mean_reversion:"Mean reversion",risk:"Risk"};
+const API="https://api.twelvedata.com";
+const $=id=>document.getElementById(id);
+let KEY="";
+try{KEY=localStorage.getItem("td_key")||""}catch(e){}
+if(KEY){$("key").value="••••••••";$("keynote").textContent="A key is saved in this browser. Paste a new one and save to replace it."}
+
+$("savekey").onclick=()=>{
+  const v=$("key").value.trim();
+  if(!v||v.startsWith("•"))return;
+  KEY=v;try{localStorage.setItem("td_key",v)}catch(e){}
+  $("key").value="••••••••";$("keynote").textContent="Key saved in this browser."
+};
+
+// ---- indicators and models (same logic as score.py) ----
+const sma=(c,n)=>c.slice(-n).reduce((a,b)=>a+b,0)/n;
+const sd=x=>{const m=x.reduce((a,b)=>a+b,0)/x.length;return Math.sqrt(x.reduce((a,b)=>a+(b-m)**2,0)/(x.length-1))};
+const squash=x=>100*Math.tanh(x);
+function rsi(c,n=14){let g=0,l=0;for(let i=1;i<=n;i++){const d=c[i]-c[i-1];g+=Math.max(d,0);l+=Math.max(-d,0)}
+  g/=n;l/=n;for(let i=n+1;i<c.length;i++){const d=c[i]-c[i-1];g=(g*(n-1)+Math.max(d,0))/n;l=(l*(n-1)+Math.max(-d,0))/n}
+  return l===0?100:100-100/(1+g/l)}
+const MODELS={
+  trend(c){if(c.length<200)return null;const p=c.at(-1),a=sma(c,50),b=sma(c,200);
+    return squash(((p/b-1)/.10+(p/a-1)/.05+(a/b-1)/.05)/3)},
+  momentum(c){if(c.length<253)return null;const r6=c.at(-1)/c.at(-127)-1,r12=c.at(-22)/c.at(-253)-1;
+    return squash((r6/.20+r12/.30)/2)},
+  mean_reversion(c){if(c.length<40)return null;const w=c.slice(-20),s=sd(w),z=s>0?(c.at(-1)-sma(c,20))/s:0;
+    return squash((-z/2+(50-rsi(c))/25)/2)},
+  risk(c){if(c.length<61)return null;const r=[];for(let i=c.length-60;i<c.length;i++)r.push(Math.log(c[i]/c[i-1]));
+    return squash((.25-sd(r)*Math.sqrt(252))/.15)}
+};
+function scoreStock(c){
+  const sig={};for(const k in MODELS)sig[k]=MODELS[k](c);
+  const av=Object.entries(sig).filter(([,v])=>v!==null);
+  if(!av.length)return null;
+  const ws=av.reduce((a,[k])=>a+CFG.weights[k],0);
+  const score=av.reduce((a,[k,v])=>a+CFG.weights[k]*v,0)/ws;
+  const vals=av.map(([,v])=>v),flags=[];
+  if(av.length<4)flags.push("Only "+av.length+" of 4 models had enough price history.");
+  if(Math.max(...vals)-Math.min(...vals)>=100)flags.push("The models disagree strongly, so look closer before relying on this score.");
+  return{score,sig,flags,label:score>=CFG.buy?"BUY":score<=CFG.sell?"SELL":"HOLD"}
+}
+
+// ---- data ----
+async function td(path,params){
+  if(!KEY)throw new Error("Add your Twelve Data API key above first.");
+  const url=API+path+"?"+new URLSearchParams({...params,apikey:KEY});
+  let r;try{r=await fetch(url)}catch(e){throw new Error("Could not reach Twelve Data. Check your internet connection and key.")}
+  const d=await r.json();
+  if(d.status==="error")throw new Error(d.message||"Twelve Data returned an error.");
+  return d
+}
+let timer;
+$("q").addEventListener("input",()=>{clearTimeout(timer);const v=$("q").value.trim();
+  if(v.length<2){$("sugs").replaceChildren();return}timer=setTimeout(()=>search(v),450)});
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter"){const f=$("sugs").querySelector(".sug");if(f)f.click();else if($("q").value.trim())analyse({symbol:$("q").value.trim().toUpperCase()})}});
+async function search(v){
+  try{
+    const d=await td("/symbol_search",{symbol:v,outputsize:8});
+    const box=$("sugs");box.replaceChildren();
+    if(!(d.data||[]).length){const p=document.createElement("p");p.className="note";p.textContent="No matches. Try the ticker symbol.";box.append(p);return}
+    for(const s of d.data){
+      const b=document.createElement("button");b.className="sug";b.type="button";
+      const st=document.createElement("b");st.textContent=s.symbol;
+      const sp=document.createElement("span");sp.textContent="  "+s.instrument_name+" – "+s.exchange+(s.country?", "+s.country:"");
+      b.append(st,sp);b.onclick=()=>analyse(s);box.append(b)
+    }
+  }catch(e){show(errBox(e.message))}
+}
+function errBox(m){const d=document.createElement("div");d.className="card err";d.textContent=m;return d}
+function show(n){$("out").replaceChildren(n)}
+const hist=[];
+async function analyse(s){
+  $("sugs").replaceChildren();
+  show(Object.assign(document.createElement("div"),{className:"card",textContent:"Loading "+s.symbol+"…"}));
+  try{
+    const p={symbol:s.symbol,interval:"1day",outputsize:CFG.bars};
+    if(s.mic_code)p.mic_code=s.mic_code;
+    const d=await td("/time_series",p);
+    const rows=d.values.slice().sort((a,b)=>a.datetime<b.datetime?-1:1);
+    const c=rows.map(v=>parseFloat(v.close));
+    const r=scoreStock(c);
+    if(!r)throw new Error("Not enough price history to score "+s.symbol+".");
+    render(s,d.meta||{},rows.at(-1),r);
+    hist.unshift({name:s.symbol+(s.mic_code?":"+s.mic_code:""),score:r.score,label:r.label});
+    renderHist()
+  }catch(e){show(errBox(e.message))}
+}
+function render(s,meta,last,r){
+  const card=document.createElement("div");card.className="card";
+  const h=document.createElement("h2");h.className="name";h.textContent=(s.instrument_name||meta.symbol||s.symbol)+" ("+s.symbol+")";
+  const m=document.createElement("p");m.className="meta";
+  m.textContent=[meta.exchange||s.exchange,meta.currency&&("prices in "+meta.currency),"last close "+last.close.slice(0,8)+" on "+last.datetime].filter(Boolean).join(", ");
+  const g=document.createElement("div");g.className="gauge";
+  const pin=document.createElement("div");pin.className="pin";pin.style.left=((r.score+100)/2)+"%";pin.textContent=(r.score>=0?"+":"")+r.score.toFixed(1);g.append(pin);
+  const sc=document.createElement("div");sc.className="scale";
+  for(const t of ["-100","sell below -25","buy above +25","+100"]){const x=document.createElement("span");x.textContent=t;sc.append(x)}
+  sc.children[1].style.opacity=sc.children[2].style.opacity=.9;
+  const rt=document.createElement("div");rt.className="rating "+r.label;rt.textContent=r.label;
+  card.append(h,m,g,sc,rt);
+  for(const k in LABELS){
+    const v=r.sig[k],row=document.createElement("div");row.className="mrow";
+    const n=document.createElement("span");n.textContent=LABELS[k];
+    const t=document.createElement("div");t.className="track";
+    if(v!==null){const i=document.createElement("i");const w=Math.abs(v)/2;i.style.width=w+"%";i.style.left=(v>=0?50:50-w)+"%";i.style.background=v>=0?"var(--buy)":"var(--sell)";t.append(i)}
+    const x=document.createElement("span");x.className="val";x.textContent=v===null?"n/a":(v>=0?"+":"")+v.toFixed(0);
+    row.append(n,t,x);card.append(row)
+  }
+  for(const f of r.flags){const p=document.createElement("p");p.className="flag";p.textContent=f;card.append(p)}
+  show(card)
+}
+function renderHist(){
+  $("histcard").hidden=false;const tb=$("hist");tb.replaceChildren();
+  for(const h of hist.slice(0,10)){
+    const tr=document.createElement("tr");
+    const a=document.createElement("td");a.textContent=h.name;
+    const b=document.createElement("td");b.className="n";b.textContent=(h.score>=0?"+":"")+h.score.toFixed(1);
+    const c=document.createElement("td");c.className=h.label;c.textContent=h.label;
+    tr.append(a,b,c);tb.append(tr)
+  }
+}
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
