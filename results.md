@@ -1,16 +1,16 @@
 # Stock scores
 
-Updated: 2026-12-18 22:30 UTC
+Updated: 2026-12-21 22:37 UTC
 
 Scale -100 to +100. BUY at 25 or above, SELL at -25 or below. Technical models only.
 
 | Symbol | Score | Rating | Trend | Momentum | Mean-rev | Risk | Flags | Last price date |
 |---|---|---|---|---|---|---|---|---|
-| AAPL | +52.6 | BUY | +72 | +69 | +26 | +16 |  | 2026-12-18 |
-| MSFT | +16.2 | HOLD | +15 | +60 | +23 | -52 | models disagree | 2026-12-18 |
-| XOM | +15.9 | HOLD | -18 | +72 | +31 | -21 |  | 2026-12-18 |
-| JPM | -18.8 | HOLD | -58 | -16 | +33 | +6 |  | 2026-12-18 |
-| NVDA | -77.0 | SELL | -100 | -76 | +4 | -100 | models disagree | 2026-12-18 |
+| AAPL | +52.4 | BUY | +76 | +70 | +8 | +17 |  | 2026-12-21 |
+| MSFT | +17.4 | HOLD | +26 | +55 | +10 | -48 | models disagree | 2026-12-21 |
+| XOM | +17.1 | HOLD | -8 | +71 | +18 | -21 |  | 2026-12-21 |
+| JPM | -19.0 | HOLD | -54 | -17 | +26 | +7 |  | 2026-12-21 |
+| NVDA | -76.9 | SELL | -100 | -76 | +5 | -100 | models disagree | 2026-12-21 |
 
 ## Could not score
 
