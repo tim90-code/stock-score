@@ -1,75 +1,75 @@
 {
-  "updated": "2026-12-21 22:37 UTC",
+  "updated": "2026-12-22 22:37 UTC",
   "demo": false,
   "results": [
     {
-      "score": 52.4,
+      "score": 51.6,
       "label": "BUY",
       "signals": {
-        "trend": 76.3,
-        "momentum": 70.5,
-        "mean_reversion": 8.4,
-        "risk": 16.7
+        "trend": 75.0,
+        "momentum": 68.2,
+        "mean_reversion": 9.5,
+        "risk": 17.0
       },
       "flags": [],
       "symbol": "AAPL",
-      "last_date": "2026-12-21"
+      "last_date": "2026-12-22"
     },
     {
-      "score": 17.4,
+      "score": 21.1,
       "label": "HOLD",
       "signals": {
-        "trend": 25.9,
-        "momentum": 54.9,
-        "mean_reversion": 10.5,
-        "risk": -48.5
+        "trend": 8.7,
+        "momentum": 76.8,
+        "mean_reversion": -3.8,
+        "risk": -21.8
+      },
+      "flags": [],
+      "symbol": "XOM",
+      "last_date": "2026-12-22"
+    },
+    {
+      "score": 17.3,
+      "label": "HOLD",
+      "signals": {
+        "trend": 25.3,
+        "momentum": 56.1,
+        "mean_reversion": 8.6,
+        "risk": -48.1
       },
       "flags": [
         "models disagree"
       ],
       "symbol": "MSFT",
-      "last_date": "2026-12-21"
+      "last_date": "2026-12-22"
     },
     {
-      "score": 17.1,
+      "score": -20.3,
       "label": "HOLD",
       "signals": {
-        "trend": -7.8,
-        "momentum": 71.4,
-        "mean_reversion": 17.7,
-        "risk": -21.0
-      },
-      "flags": [],
-      "symbol": "XOM",
-      "last_date": "2026-12-21"
-    },
-    {
-      "score": -19.0,
-      "label": "HOLD",
-      "signals": {
-        "trend": -54.4,
-        "momentum": -17.1,
-        "mean_reversion": 25.5,
-        "risk": 6.9
+        "trend": -51.1,
+        "momentum": -22.6,
+        "mean_reversion": 17.8,
+        "risk": 8.4
       },
       "flags": [],
       "symbol": "JPM",
-      "last_date": "2026-12-21"
+      "last_date": "2026-12-22"
     },
     {
-      "score": -76.9,
+      "score": -77.5,
       "label": "SELL",
       "signals": {
-        "trend": -99.5,
-        "momentum": -76.2,
-        "mean_reversion": 5.1,
+        "trend": -99.8,
+        "momentum": -86.6,
+        "mean_reversion": 22.4,
         "risk": -99.9
       },
       "flags": [
         "models disagree"
       ],
       "symbol": "NVDA",
-      "last_date": "2026-12-21"
+      "last_date": "2026-12-22"
     }
   ],
   "errors": [
