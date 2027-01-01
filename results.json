@@ -1,28 +1,28 @@
 {
-  "updated": "2026-12-31 22:35 UTC",
+  "updated": "2027-01-01 22:32 UTC",
   "demo": false,
   "results": [
     {
-      "score": 48.4,
+      "score": 48.5,
       "label": "BUY",
       "signals": {
-        "trend": 63.0,
-        "momentum": 60.8,
-        "mean_reversion": 25.4,
-        "risk": 21.5
+        "trend": 63.9,
+        "momentum": 61.0,
+        "mean_reversion": 23.1,
+        "risk": 21.6
       },
       "flags": [],
       "symbol": "AAPL",
       "last_date": "2026-12-31"
     },
     {
-      "score": 25.5,
+      "score": 25.7,
       "label": "BUY",
       "signals": {
-        "trend": 34.9,
-        "momentum": 78.1,
-        "mean_reversion": -37.4,
-        "risk": -22.6
+        "trend": 36.0,
+        "momentum": 78.3,
+        "mean_reversion": -38.7,
+        "risk": -22.8
       },
       "flags": [
         "models disagree"
@@ -31,12 +31,12 @@
       "last_date": "2026-12-31"
     },
     {
-      "score": 7.2,
+      "score": 7.4,
       "label": "HOLD",
       "signals": {
-        "trend": 15.3,
-        "momentum": 36.7,
-        "mean_reversion": 2.2,
+        "trend": 16.0,
+        "momentum": 36.9,
+        "mean_reversion": 1.4,
         "risk": -47.3
       },
       "flags": [],
@@ -61,8 +61,8 @@
       "label": "SELL",
       "signals": {
         "trend": -99.8,
-        "momentum": -78.0,
-        "mean_reversion": 14.6,
+        "momentum": -77.9,
+        "mean_reversion": 14.3,
         "risk": -99.9
       },
       "flags": [
